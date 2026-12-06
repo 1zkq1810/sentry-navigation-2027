@@ -1,0 +1,15 @@
+build/
+install/
+log/
+
+# Generated Point-LIO point clouds and runtime logs
+/pb2027_sentry_nav/point_lio/PCD/*.pcd
+/pb2027_sentry_nav/point_lio/Log/*.txt
+
+# Generated Point-LIO point clouds and runtime logs
+/pb2027_sentry_nav/point_lio/PCD/*.pcd
+/pb2027_sentry_nav/point_lio/Log/*.txt
+
+# Source file backups
+*.bak
+*.bak-*

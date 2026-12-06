@@ -1,0 +1,59 @@
+# RMUL 2027 哨兵任务层参数
+#
+# 坐标全部基于 map 坐标系。下面保留已有测试点位，必须与本轮地图对应。
+# 采集工具产生的参数覆盖文件可在启动时追加加载，不要混用不同起栈会话的点位。
+
+sentry_task_node:
+  ros__parameters:
+    # ---- 总开关 ----
+    # true：只打印决定，不真的发 NavigateToPose。第一次上实车必须保持 true。
+    dry_run: false
+
+    # Nav2 的 action 名。navigation_launch.py 里 bt_navigator 没改名，
+    # 所以是 navigate_to_pose，不是 nav2/navigate_to_pose。
+    navigate_action: "navigate_to_pose"
+
+    # 决策频率 Hz。裁判数据最快 1 Hz，做快了只是空转。
+    decision_rate_hz: 2.0
+
+    # 使用单调时钟检查 ROS 话题接收间隔，不受系统校时或 /clock 暂停影响。
+    # 血量未知不取消已有任务；RFID 未知不触发新任务，已有目标完成后转入已配置巡逻。
+    game_status_timeout_s: 5.0
+    robot_status_timeout_s: 5.0
+    rfid_status_timeout_s: 5.0
+
+    # 旧单点任务等待导航服务的最长时间，以及拒绝/失败后的重试间隔。
+    # 四点路线仍采用当前点失败即停止的策略，不使用 max_retry。
+    nav_server_wait_timeout_s: 10.0
+    retry_delay_s: 0.5
+    max_retry: 2
+    # 旧单点每轮尝试用尽后冷却，再试同一目标；0 表示禁用跨轮自动重试。
+    failure_cooldown_s: 10.0
+
+    # ---- 血量阈值（比例 0.0~1.0）----
+    # 低于 low_hp_ratio 回家（启动区兼补给区，回血 25%/s）
+    low_hp_ratio: 0.50
+    # 回到 home 且高于 resume_hp_ratio 才重新出动，避免在阈值附近来回抖
+    resume_hp_ratio: 0.90
+
+    # ---- 战术开关 ----
+    enable_center_gain: true
+    enable_highland: false
+    enable_patrol: false
+
+    # ---- 命名点（map 坐标系，单位 m / rad）----
+    home_x: -0.5
+    home_y: 0.2
+    home_yaw: 0.0
+
+    center_x: -5.2
+    center_y: -1.2
+    center_yaw: 0.0
+
+    highland_x: -1.9
+    highland_y: -5.2
+    highland_yaw: 0.0
+
+    # ---- 巡逻点（扁平数组：x1,y1,yaw1, x2,y2,yaw2, ...）----
+    # enable_patrol 为 false 时这份数组不生效
+    patrol_points: [0.0, 0.0, 0.0]
